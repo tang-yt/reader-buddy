@@ -2,7 +2,7 @@
   "name": "reader-buddy",
   "displayName": "ReaderBuddy",
   "description": "在 VS Code 里读小说：多书源（番茄小说 / 本地 txt）、阅读历史续读、章节目录与进度。",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "publisher": "toniotang",
   "license": "MIT",
   "engines": {

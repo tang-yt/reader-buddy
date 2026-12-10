@@ -13,7 +13,7 @@ import { initLogger, logInfo, logWarn } from './logger';
 import { CookieStore } from './reader/cookieStore';
 import { Reader, type ChapterRef } from './reader/reader';
 import { LibraryStore, migrateLegacyState } from './reader/store';
-import { WebviewReader } from './reader/webviewReader';
+import { WebviewReader, type WebviewHooks } from './reader/webviewReader';
 import { FanqieSource } from './sources/fanqieSource';
 import { LocalSource } from './sources/localSource';
 import { SourceRegistry } from './sources/registry';
@@ -59,8 +59,20 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     onStateChanged: (loggedIn) => accountBar.update(loggedIn),
   };
 
-  const webview = new WebviewReader({ fontsDir: vscode.Uri.joinPath(context.globalStorageUri, 'fonts') });
+  // 面板在阅读过程中按需取下一章，因此先把 hooks 以可变对象注入，Reader 构造后回填
+  const hooks: WebviewHooks = {
+    loadChapter: async () => undefined,
+    onVisibleChapter: () => undefined,
+  };
+  const webview = new WebviewReader({
+    fontsDir: vscode.Uri.joinPath(context.globalStorageUri, 'fonts'),
+    hooks,
+  });
   const reader = new Reader({ sources, store, renderer: webview });
+  hooks.loadChapter = (bookId, chapterId) => reader.loadChapterRender(bookId, chapterId);
+  hooks.onVisibleChapter = (bookId, chapterId) => {
+    void reader.trackVisibleChapter(bookId, chapterId);
+  };
   const history = new HistoryTreeProvider(store, sources);
   const catalog = new CatalogTreeProvider(reader, store);
   const statusBar = new ReaderStatusBar(store);

@@ -170,6 +170,43 @@ export class Reader implements vscode.Disposable {
     await this.openChapter(reference.bookId, reference.chapterId);
   }
 
+  /** 连续滚动时按需取某一章的渲染结果。 */
+  async loadChapterRender(
+    bookId: string,
+    chapterId: string,
+  ): Promise<{ chapter: Chapter; render: ChapterRender } | undefined> {
+    const chapters = this.peekChapters(bookId) ?? (await this.loadChapters(bookId));
+    const chapter = chapters.find((item) => item.id === chapterId);
+    if (!chapter) {
+      return undefined;
+    }
+
+    try {
+      return { chapter, render: await this.sourceFor(bookId).render(bookId, chapter) };
+    } catch (error) {
+      logWarn(`预取章节失败：${describeError(error)}`);
+      return undefined;
+    }
+  }
+
+  /** 滚动到某章时同步阅读进度。 */
+  async trackVisibleChapter(bookId: string, chapterId: string): Promise<void> {
+    if (this.current?.bookId === bookId && this.current.chapterId === chapterId) {
+      return;
+    }
+
+    const chapters = this.peekChapters(bookId);
+    const book = this.deps.store.getBook(bookId);
+    const chapter = chapters?.find((item) => item.id === chapterId);
+    if (!book || !chapters || !chapter) {
+      return;
+    }
+
+    this.current = { bookId, chapterId };
+    await this.deps.store.saveProgress(book, chapter, chapters.length, chapter.locked);
+    this.stateChanged.fire();
+  }
+
   async refreshCatalog(): Promise<void> {
     const reference = this.currentReference();
     if (!reference) {
