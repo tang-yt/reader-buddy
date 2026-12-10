@@ -18,5 +18,5 @@ cp "reader-buddy-$VERSION.vsix" releases/reader-buddy.vsix
 rm -f "reader-buddy-$VERSION.vsix"
 
 echo
-echo "已更新 releases/reader-buddy.vsix（$VERSION）"
+echo "已更新 releases/reader-buddy.vsix（${VERSION}）"
 echo "提交并推送后，其他人执行 ./scripts/update.sh 即可拿到。"

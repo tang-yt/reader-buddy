@@ -9,7 +9,7 @@ import type { ChapterRenderer } from './reader';
 const PANEL_VIEW_TYPE = 'reader.chapterReader';
 const FONT_FAMILY_ALIAS = 'ReaderBuddyWebFont';
 const FONT_DOWNLOAD_TIMEOUT_MS = 15000;
-/** 连续滚动最多缓存多少章，防止长时间阅读后 DOM 无限膨胀。 */
+/** 页面上最多保留多少章，超出后回收最早的（可继续无限下滑）。 */
 const MAX_SECTIONS = 12;
 
 export interface LoadedChapter {
@@ -188,10 +188,6 @@ export class WebviewReader implements ChapterRenderer, vscode.Disposable {
     if (!session || !session.book || this.loadingNext) {
       return;
     }
-    if (session.loaded.length >= MAX_SECTIONS) {
-      this.post({ type: 'hint', message: `已连续加载 ${MAX_SECTIONS} 章，按 Ctrl+Alt+] 继续下一章。` });
-      return;
-    }
 
     const last = session.loaded[session.loaded.length - 1];
     const position = session.chapters.findIndex((item) => item.id === last?.id);
@@ -213,6 +209,12 @@ export class WebviewReader implements ChapterRenderer, vscode.Disposable {
         type: 'append',
         html: this.composeSection(session.book, loaded.chapter, session.chapters, loaded.render, position + 1),
       });
+
+      // 回收最早的章节，保证 DOM 不无限增长，同时不影响继续下滑
+      if (session.loaded.length > MAX_SECTIONS) {
+        session.loaded.shift();
+        this.post({ type: 'trim', hasPrev: true });
+      }
     } catch (error) {
       logWarn(`追加下一章失败：${describeError(error)}`);
       this.post({ type: 'hint', message: describeError(error) });
@@ -512,8 +514,12 @@ ${fontFace}
       scrollToSection(sections[index + 1]);
       return;
     }
-    if (!hasMore) return;
+    if (!hasMore) {
+      sentinel.textContent = '已是最后一章';
+      return;
+    }
     loading = true;
+    sentinel.textContent = '正在加载下一章…';
     post({ type: 'needNext' });
   });
 
@@ -530,6 +536,21 @@ ${fontFace}
     } else if (message.type === 'append') {
       hasMore = true;
       append(message.html, false);
+    } else if (message.type === 'trim') {
+      const first = sectionsEl.querySelector('section.chapter');
+      if (first) {
+        const removedId = first.dataset.chapterId;
+        const height = first.getBoundingClientRect().height;
+        first.remove();
+        // 上方内容被移除后需要回滚同样高度，阅读位置才不会跳
+        window.scrollBy(0, -height);
+        if (activeId === removedId) {
+          const next = sectionsEl.querySelector('section.chapter');
+          activeId = next ? next.dataset.chapterId : null;
+        }
+      }
+      if (message.hasPrev) hasPrev = true;
+      updateButtons();
     } else if (message.type === 'noMore') {
       hasMore = false;
       loading = false;
