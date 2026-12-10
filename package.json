@@ -1,0 +1,284 @@
+{
+  "name": "reader-buddy",
+  "displayName": "ReaderBuddy",
+  "description": "在 VS Code 里读小说：多书源（番茄小说 / 本地 txt）、阅读历史续读、章节目录与进度。",
+  "version": "0.3.0",
+  "publisher": "toniotang",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "novel",
+    "reader",
+    "readerbuddy",
+    "番茄小说",
+    "阅读"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "readerBuddy",
+          "title": "ReaderBuddy",
+          "icon": "media/logo.svg"
+        }
+      ]
+    },
+    "views": {
+      "readerBuddy": [
+        {
+          "id": "readerBuddy.history",
+          "name": "历史",
+          "contextualTitle": "阅读历史"
+        },
+        {
+          "id": "readerBuddy.catalog",
+          "name": "目录",
+          "contextualTitle": "章节目录"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "readerBuddy.history",
+        "contents": "还没有阅读记录。\n[搜索小说](command:reader.search)\n[浏览书库](command:reader.browse)\n[导入本地 txt](command:reader.importLocal)\n[登录番茄小说](command:reader.login)"
+      },
+      {
+        "view": "readerBuddy.catalog",
+        "contents": "还没有打开书籍。\n[搜索一本小说](command:reader.search)"
+      }
+    ],
+    "commands": [
+      {
+        "command": "reader.search",
+        "title": "搜索书籍",
+        "category": "ReaderBuddy",
+        "icon": "$(search)"
+      },
+      {
+        "command": "reader.browse",
+        "title": "浏览书库",
+        "category": "ReaderBuddy",
+        "icon": "$(library)"
+      },
+      {
+        "command": "reader.openById",
+        "title": "按链接或 ID 打开",
+        "category": "ReaderBuddy",
+        "icon": "$(link)"
+      },
+      {
+        "command": "reader.importLocal",
+        "title": "导入本地 txt",
+        "category": "ReaderBuddy",
+        "icon": "$(cloud-upload)"
+      },
+      {
+        "command": "reader.resume",
+        "title": "继续阅读",
+        "category": "ReaderBuddy",
+        "icon": "$(history)"
+      },
+      {
+        "command": "reader.openCatalog",
+        "title": "查看目录",
+        "category": "ReaderBuddy",
+        "icon": "$(list-unordered)"
+      },
+      {
+        "command": "reader.refreshCatalog",
+        "title": "刷新目录",
+        "category": "ReaderBuddy",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "reader.nextChapter",
+        "title": "下一章",
+        "category": "ReaderBuddy",
+        "icon": "$(arrow-right)"
+      },
+      {
+        "command": "reader.prevChapter",
+        "title": "上一章",
+        "category": "ReaderBuddy",
+        "icon": "$(arrow-left)"
+      },
+      {
+        "command": "reader.reloadChapter",
+        "title": "重新加载当前章节",
+        "category": "ReaderBuddy",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "reader.login",
+        "title": "登录",
+        "category": "ReaderBuddy",
+        "icon": "$(account)"
+      },
+      {
+        "command": "reader.account",
+        "title": "已登录",
+        "category": "ReaderBuddy",
+        "icon": "$(verified-filled)"
+      },
+      {
+        "command": "reader.openHistory",
+        "title": "打开历史记录",
+        "category": "ReaderBuddy"
+      },
+      {
+        "command": "reader.removeHistory",
+        "title": "从历史移除",
+        "category": "ReaderBuddy",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "reader.openChapterByRef",
+        "title": "打开章节",
+        "category": "ReaderBuddy"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "reader.nextChapter",
+        "key": "ctrl+alt+]",
+        "mac": "ctrl+alt+]"
+      },
+      {
+        "command": "reader.prevChapter",
+        "key": "ctrl+alt+[",
+        "mac": "ctrl+alt+["
+      },
+      {
+        "command": "reader.openCatalog",
+        "key": "ctrl+alt+c",
+        "mac": "ctrl+alt+c"
+      },
+      {
+        "command": "reader.reloadChapter",
+        "key": "ctrl+alt+r",
+        "mac": "ctrl+alt+r"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "reader.openHistory",
+          "when": "false"
+        },
+        {
+          "command": "reader.openChapterByRef",
+          "when": "false"
+        },
+        {
+          "command": "reader.removeHistory",
+          "when": "false"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "reader.search",
+          "when": "view == readerBuddy.history",
+          "group": "navigation@1"
+        },
+        {
+          "command": "reader.browse",
+          "when": "view == readerBuddy.history",
+          "group": "navigation@2"
+        },
+        {
+          "command": "reader.importLocal",
+          "when": "view == readerBuddy.history",
+          "group": "navigation@3"
+        },
+        {
+          "command": "reader.openById",
+          "when": "view == readerBuddy.history",
+          "group": "navigation@4"
+        },
+        {
+          "command": "reader.resume",
+          "when": "view == readerBuddy.history",
+          "group": "navigation@5"
+        },
+        {
+          "command": "reader.login",
+          "when": "view == readerBuddy.history && !readerBuddy.loggedIn",
+          "group": "navigation@6"
+        },
+        {
+          "command": "reader.account",
+          "when": "view == readerBuddy.history && readerBuddy.loggedIn",
+          "group": "navigation@6"
+        },
+        {
+          "command": "reader.refreshCatalog",
+          "when": "view == readerBuddy.catalog",
+          "group": "navigation@1"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "reader.removeHistory",
+          "when": "view == readerBuddy.history && viewItem == readerBuddy.historyEntry",
+          "group": "inline"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "ReaderBuddy",
+      "properties": {
+        "readerBuddy.requestTimeoutMs": {
+          "type": "number",
+          "default": 10000,
+          "markdownDescription": "单次请求超时（毫秒）。"
+        },
+        "readerBuddy.maxRetries": {
+          "type": "number",
+          "default": 2,
+          "markdownDescription": "网络错误 / 限流 / 5xx 的重试次数。"
+        },
+        "readerBuddy.minRequestIntervalMs": {
+          "type": "number",
+          "default": 300,
+          "markdownDescription": "相邻请求的最小间隔（毫秒），用于规避频控。"
+        },
+        "readerBuddy.userAgent": {
+          "type": "string",
+          "default": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
+          "markdownDescription": "请求使用的 User-Agent，番茄小说会校验。"
+        },
+        "readerBuddy.searchViaBrowser": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "番茄搜索接口需要站点 JS 生成的签名，开启后会用本机浏览器代跑一次（需安装 Chrome / Edge / Chromium）。"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "node esbuild.js",
+    "watch": "node esbuild.js --watch",
+    "package": "node esbuild.js --production",
+    "typecheck": "tsc --noEmit",
+    "vscode:prepublish": "npm run typecheck && npm run package"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.30",
+    "@types/vscode": "^1.85.0",
+    "@types/ws": "^8.5.12",
+    "esbuild": "^0.20.2",
+    "typescript": "^5.4.3"
+  }
+}
