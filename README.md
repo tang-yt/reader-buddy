@@ -1,88 +1,100 @@
 # ReaderBuddy
 
-在 VS Code 里读小说：**多书源**、阅读历史续读、章节目录与进度。目前内置两个书源：**番茄小说**（网页端）和**本地 txt**。
+在 VS Code 里读小说。支持番茄小说（网页端）和本地 txt 两种书源，自动记录读到哪一章。
 
-## 功能
+## 安装
 
-- **阅读历史**：打开过的书自动进历史，显示书名 + 书源 + 读到第几章，点一下回到那一章；行内按钮可从历史移除。
-- **多书源**：书源是可插拔的（`src/sources/`），新增站点只需实现 `BookSource` 接口并注册，阅读/历史/目录/进度逻辑不用改。
-- **番茄小说**：搜索、书库浏览、按链接 / ID 打开、登录（状态栏显示「已登录 / 未登录」），正文用站点字体渲染。
-- **本地 txt**：`导入本地 txt` 选文件即导入，按「第X章」切章，落盘到 globalStorage，之后完全离线阅读。
-- **目录**：侧边栏目录视图 + `查看目录`（QuickPick 可筛选，默认选中当前章）。
-- **翻章**：`Ctrl+Alt+]` / `Ctrl+Alt+[`，面板底部按钮，也支持 `←` `→`。
+扩展没有发布到应用市场，用打包好的 `.vsix` 安装。
+
+**方式一：命令行**
+
+```bash
+# VS Code
+"/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code" \
+  --install-extension /Users/tangyt/projects/tonio-work/reader-buddy/reader-buddy-0.3.0.vsix --force
+
+# CodeBuddy CN（VS Code 内核的 IDE 同样适用）
+"/Applications/CodeBuddy CN.app/Contents/Resources/app/bin/code" \
+  --install-extension /Users/tangyt/projects/tonio-work/reader-buddy/reader-buddy-0.3.0.vsix --force
+```
+
+**方式二：图形界面**
+
+1. 打开 VS Code → 扩展面板（`Cmd+Shift+X`）
+2. 点右上角 `...` → `Install from VSIX...`
+3. 选择 `reader-buddy-0.3.0.vsix`
+
+**装完必须重载**：`Cmd+Shift+P` → `Developer: Reload Window`（扩展是进程内加载的，不重载还是旧代码）。
 
 ## 使用
 
-1. `Ctrl+Shift+P` → `ReaderBuddy: 搜索书籍`，或
-2. `ReaderBuddy: 导入本地 txt` 读自己的文件
-3. 之后从侧边栏「历史」点书名继续。
+### 1. 打开面板
+
+左侧活动栏点 **ReaderBuddy** 图标，出现「历史」和「目录」两个视图。首次是空的，视图里有快捷入口。
+
+### 2. 找书
+
+| 方式 | 操作 | 说明 |
+| --- | --- | --- |
+| 搜索 | `ReaderBuddy: 搜索书籍` | 输书名/作者；也可以直接粘贴书籍链接或 ID。首次搜索约 10 秒（需借本机浏览器签名），之后约 1 秒 |
+| 浏览 | `ReaderBuddy: 浏览书库` | 选男频/女频，从列表挑 |
+| 导入本地 | `ReaderBuddy: 导入本地 txt` | 选 `.txt` 文件，自动按「第X章」切章，之后完全离线 |
+
+选中一本书后会自动打开第 1 章（有历史则回到上次那一章）。
+
+### 3. 阅读
+
+正文在 VS Code 的阅读面板里，跟随主题和编辑器字号。底部有固定按钮条：
+
+```
+[上一章] [目录] [重新加载] [下一章]
+```
+
+- `目录`：弹出可筛选的章节列表，默认选中当前章
+- 侧边栏「目录」视图会实时高亮当前章节
+- 翻章、进度会自动记录，关掉编辑器也不丢
+
+### 4. 继续上次
+
+- 侧边栏「历史」：每本书一行，显示读到第几章，**点一下直接回到那一章**
+- 或者 `ReaderBuddy: 继续阅读`，直接回到最近读的那一章
+- 行尾垃圾桶按钮：从历史移除（连带进度）
+
+### 5. 登录（可选）
+
+番茄的公开章节不需要登录。需要登录态时：
+
+`ReaderBuddy: 登录`（或状态栏「番茄：未登录」）→ 扩展拉起一个独立配置的浏览器，你正常登录后**自动抓取 Cookie 并关闭浏览器**。
+
+登录后状态栏和工具栏会变成「已登录」，点它可以重新登录或退出。Cookie 存在本机加密存储里。
 
 ## 快捷键
 
 | 操作 | 快捷键 |
-|---|---|
+| --- | --- |
 | 下一章 | `Ctrl+Alt+]` |
 | 上一章 | `Ctrl+Alt+[` |
 | 查看目录 | `Ctrl+Alt+C` |
 | 重新加载当前章节 | `Ctrl+Alt+R` |
 
-## 书源
+阅读面板里也可以按 `←` `→` 翻章。
 
-| 书源 | 搜索 | 书库 | 登录 | 备注 |
-|---|---|---|---|---|
-| 番茄小说 | ✅ | ✅ | ✅ | 正文用站点字体渲染；锁定章节只有试读 |
-| 本地文件 | — | — | — | txt（UTF-8），按「第X章」自动切章 |
+## 常见问题
 
-### 书源接口
+**正文显示成方块 `□`**
+番茄网页端有字体混淆，正文靠站点字体才能显示正常文字。扩展会自动下载并缓存字体到扩展目录的 `fonts/`，首次加载该章稍慢；若提示「正文字体加载失败」，检查网络后按 `Ctrl+Alt+R` 重试。
 
-```ts
-interface BookSource {
-  id: string;
-  label: string;
-  capabilities: { search: boolean; browse: boolean; login: boolean; locked: boolean };
-  search?(keyword, signal): Promise<Book[]>;
-  browse?(query, signal): Promise<Book[]>;
-  detail(bookId, signal): Promise<Book>;
-  directory(bookId, signal): Promise<Chapter[]>;
-  render(bookId, chapter, signal): Promise<ChapterRender>;
-}
-```
+**顶部出现「试读片段」**
+说明这章在网页端需要 SVIP，服务端只下发了前几百字（实测第 41 章仅 162 字），不是解析失败。完整内容需在番茄 APP 内阅读，面板上给了「在浏览器打开本章」按钮。
 
-`ChapterRender` 支持两种形态：`html`（站点原样段落）或 `text`（纯文本，渲染层自动包段落）；含私有区字符的源另外提供 `font`。
+**搜不到书**
+番茄搜索接口需要站点生成的签名，匿名直连一定返回空。扩展会自动用本机浏览器代跑，因此需要装 Chrome / Edge / Chromium；都没有时改用「浏览书库」或「按链接或 ID 打开」。
 
-> 说明：只接入**正版或公版**内容源。盗版镜像站（笔趣阁系）不接。
+**本地 txt 导入后章节不对**
+只支持 UTF-8 编码，章节标题需单独成行、形如「第12章 XXX」（不要以句号结尾）。识别不到标题时会整篇当一章。
 
-## 番茄小说说明
+## 说明
 
-- 网页端正文有**字体混淆**（约 30%~52% 字符是 Unicode 私有区码位），必须用番茄下发的 web 字体才能显示 —— 本扩展会下载该字体到 `globalStorage/fonts` 并本地渲染。代价：面板里的文字不可复制/搜索。
-- 后续章节需要 SVIP，服务端**只下发试读片段**（实测第 41 章仅 162 字）。遇到时面板顶部会给出「试读片段」提示和「在浏览器打开本章」按钮。
-- 搜索接口需要 `a_bogus` 签名，首次搜索会临时拉起一个屏幕外的本机浏览器代跑（约 10 秒，之后同会话约 1 秒）。
-
-## 配置
-
-| 配置 | 默认值 | 说明 |
-| --- | --- | --- |
-| `readerBuddy.searchViaBrowser` | true | 搜索用本机浏览器代跑（需 Chrome / Edge / Chromium） |
-| `readerBuddy.requestTimeoutMs` | 10000 | 单次请求超时 |
-| `readerBuddy.maxRetries` | 2 | 重试次数 |
-| `readerBuddy.minRequestIntervalMs` | 300 | 请求最小间隔 |
-| `readerBuddy.userAgent` | Chrome UA | 请求 UA |
-
-## 从旧版本升级
-
-0.3.0 起扩展改名为 ReaderBuddy（扩展 ID 从 `toniotang.fanqie-reader` 变为 `toniotang.reader-buddy`）。
-
-**旧历史不会自动迁移**：VS Code 的 globalState 按扩展 ID 隔离，换 ID 后新扩展读不到旧记录（旧数据仍留在 `state.vscdb` 里，没有丢）。重新打开一次书即可重建历史；需要原样搬过来的话要离线改数据库（需先退出 IDE）。登录 Cookie 同理，重新登录一次即可。
-
-同一个扩展内部的数据键（`fanqie.*` → `readerBuddy.*`）有自动迁移逻辑，仅在 ID 不变（原地升级）时生效。
-
-## 开发
-
-```bash
-npm install
-npm run typecheck   # 类型检查
-npm run compile     # 打包到 dist/extension.js
-npm run package     # 生产构建
-```
-
-`F5` 启动扩展开发宿主，`vsce package` 打包 `.vsix`。
+- 只接入**正版或公版**内容源；盗版镜像站不接。
+- 番茄接口来自网页端（非官方公开 API），路径可能随站点迭代变化。
+- 仅供个人阅读，请遵守站点用户协议与内容版权要求。
