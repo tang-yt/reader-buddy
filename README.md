@@ -4,27 +4,40 @@
 
 ## 安装
 
-扩展没有发布到应用市场，用打包好的 `.vsix` 安装。
+扩展没有发布到应用市场，仓库里带着打包好的 vsix（`releases/reader-buddy.vsix`）。
 
-**方式一：命令行**
+**方式一：一键脚本（推荐）**
 
 ```bash
-# VS Code
-"/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code" \
-  --install-extension /Users/tangyt/projects/tonio-work/reader-buddy/reader-buddy-0.3.0.vsix --force
-
-# CodeBuddy CN（VS Code 内核的 IDE 同样适用）
-"/Applications/CodeBuddy CN.app/Contents/Resources/app/bin/code" \
-  --install-extension /Users/tangyt/projects/tonio-work/reader-buddy/reader-buddy-0.3.0.vsix --force
+git clone git@git.woa.com:toniotang/reader-buddy.git
+cd reader-buddy
+./scripts/install.sh
 ```
 
-**方式二：图形界面**
+脚本会自动找到本机的 VS Code / CodeBuddy CN / Cursor 并安装，最后提示重载。
+（仓库是私有的，clone 前请让维护者把你加进成员。）
 
-1. 打开 VS Code → 扩展面板（`Cmd+Shift+X`）
-2. 点右上角 `...` → `Install from VSIX...`
-3. 选择 `reader-buddy-0.3.0.vsix`
+**方式二：手动装 vsix**
+
+命令：
+
+```bash
+"/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code" \
+  --install-extension releases/reader-buddy.vsix --force
+```
+
+或图形界面：扩展面板（`Cmd+Shift+X`）→ 右上 `...` → `Install from VSIX...` → 选 `releases/reader-buddy.vsix`。
 
 **装完必须重载**：`Cmd+Shift+P` → `Developer: Reload Window`（扩展是进程内加载的，不重载还是旧代码）。
+
+## 更新到最新版本
+
+```bash
+cd reader-buddy
+./scripts/update.sh
+```
+
+会先 `git pull` 再重新安装 vsix，然后在编辑器里 `Developer: Reload Window` 即可。
 
 ## 使用
 
@@ -95,6 +108,14 @@
 
 **本地 txt 导入后章节不对**
 只支持 UTF-8 编码，章节标题需单独成行、形如「第12章 XXX」（不要以句号结尾）。识别不到标题时会整篇当一章。
+
+## 维护者：发新版本
+
+1. 改 `package.json` 的 `version`（比如 `0.3.1` → `0.3.2`）
+2. 执行 `./scripts/build-vsix.sh`（类型检查 + 构建 + 覆盖 `releases/reader-buddy.vsix`）
+3. 提交并推送
+
+其他人执行 `./scripts/update.sh` 就能拿到新版本。
 
 ## 说明
 
