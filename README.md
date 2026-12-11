@@ -9,13 +9,17 @@
 **方式一：一键脚本（推荐）**
 
 ```bash
-git clone git@git.woa.com:toniotang/reader-buddy.git
+# GitHub
+git clone git@github.com:tang-yt/reader-buddy.git
+# 或内网工蜂（内容一致）
+# git clone git@git.woa.com:toniotang/reader-buddy.git
+
 cd reader-buddy
 ./scripts/install.sh
 ```
 
 脚本会自动找到本机的 VS Code / CodeBuddy CN / Cursor 并安装，最后提示重载。
-（仓库是私有的，clone 前请让维护者把你加进成员。）
+（私有的内网仓库需要维护者把你加进成员；GitHub 仓库可直接 clone。）
 
 **方式二：手动装 vsix**
 
@@ -122,3 +126,7 @@ cd reader-buddy
 - 只接入**正版或公版**内容源；盗版镜像站不接。
 - 番茄接口来自网页端（非官方公开 API），路径可能随站点迭代变化。
 - 仅供个人阅读，请遵守站点用户协议与内容版权要求。
+
+## License
+
+[MIT](./LICENSE)
