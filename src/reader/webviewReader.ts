@@ -350,7 +350,7 @@ function renderShell(webview: vscode.Webview, options: ShellOptions): string {
 <style>
 ${fontFace}
   :root { color-scheme: light dark; }
-  html, body { margin: 0; padding: 0; }
+  html, body { margin: 0; padding: 0; overflow-anchor: none; }
   body {
     background: var(--vscode-editor-background);
     color: var(--vscode-editor-foreground);
@@ -540,12 +540,16 @@ ${fontFace}
       const first = sectionsEl.querySelector('section.chapter');
       if (first) {
         const removedId = first.dataset.chapterId;
-        const height = first.getBoundingClientRect().height;
+        const next = first.nextElementSibling;
+        const anchorTop = next ? next.getBoundingClientRect().top : 0;
         first.remove();
-        // 上方内容被移除后需要回滚同样高度，阅读位置才不会跳
-        window.scrollBy(0, -height);
+        // 移除上方章节后按紧随其后的章节位移补偿，阅读位置才不会跳
+        // （浏览器自动滚动锚定已通过 overflow-anchor: none 关闭，否则会双重补偿导致回跳一章）
+        if (next) {
+          const shift = next.getBoundingClientRect().top - anchorTop;
+          if (shift !== 0) window.scrollBy(0, shift);
+        }
         if (activeId === removedId) {
-          const next = sectionsEl.querySelector('section.chapter');
           activeId = next ? next.dataset.chapterId : null;
         }
       }
